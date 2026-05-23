@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q&A №5 — Разборы лендингов</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      line-height: 1.7;
+      padding: 40px 20px 80px;
+    }
+
+    .container { max-width: 880px; margin: 0 auto; }
+
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 50px; }
+    .header .label {
+      display: inline-block;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff; font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 6px 16px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .header h1 { font-size: 38px; font-weight: 800; color: #f8fafc; line-height: 1.2; margin-bottom: 16px; }
+    .header p { color: #94a3b8; font-size: 16px; max-width: 640px; margin: 0 auto; }
+
+    .stats { display: flex; justify-content: center; gap: 28px; margin-top: 28px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat .stat-num { font-size: 28px; font-weight: 800; color: #c4b5fd; line-height: 1; }
+    .stat .stat-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 6px; }
+
+    /* TOC */
+    .toc { background: #1e2330; border: 1px solid #2d3748; border-radius: 16px; padding: 24px 28px; margin-bottom: 50px; }
+    .toc h3 { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 18px; }
+    .toc ol { padding-left: 0; list-style: none; counter-reset: toc; }
+    .toc li { color: #cbd5e1; font-size: 15px; padding: 8px 0; border-bottom: 1px solid #2d3748; counter-increment: toc; display: flex; align-items: baseline; gap: 12px; }
+    .toc li:last-child { border-bottom: none; }
+    .toc li::before { content: counter(toc, decimal-leading-zero); color: #4c1d95; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    .toc li b { color: #f1f5f9; margin-right: 8px; }
+    .toc li span { color: #94a3b8; font-size: 14px; }
+    .toc a { color: inherit; text-decoration: none; display: contents; }
+    .toc a:hover b { color: #c4b5fd; }
+
+    /* PARTICIPANT HEADER */
+    .participant { border-radius: 20px; padding: 28px 32px; margin-bottom: 32px; scroll-margin-top: 20px; }
+    .participant.v1 { background: linear-gradient(135deg, #1e1b4b 0%, #1a1730 100%); border: 1px solid #4c1d95; }
+    .participant.v2 { background: linear-gradient(135deg, #042f2e 0%, #0a1f1f 100%); border: 1px solid #0f766e; }
+    .participant.v3 { background: linear-gradient(135deg, #1c1400 0%, #1a1408 100%); border: 1px solid #92400e; }
+    .participant.v4 { background: linear-gradient(135deg, #0c1a2e 0%, #0a1525 100%); border: 1px solid #1e40af; }
+    .participant.v5 { background: linear-gradient(135deg, #1f0505 0%, #1a0808 100%); border: 1px solid #7f1d1d; }
+    .participant.v6 { background: linear-gradient(135deg, #052e16 0%, #081a10 100%); border: 1px solid #166534; }
+    .participant.v7 { background: linear-gradient(135deg, #1c0f2e 0%, #160a25 100%); border: 1px solid #6b21a8; }
+    .participant.v8 { background: linear-gradient(135deg, #2e1a0a 0%, #1a0f08 100%); border: 1px solid #9a3412; }
+    .participant .meta { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 8px; color: rgba(255,255,255,0.55); }
+    .participant h2 { font-size: 26px; font-weight: 800; color: #f8fafc; line-height: 1.2; margin-bottom: 8px; }
+    .participant .niche { font-size: 14px; color: #cbd5e1; margin-bottom: 12px; }
+    .participant .request { font-size: 13px; color: rgba(255,255,255,0.75); font-style: italic; padding: 10px 14px; background: rgba(0,0,0,0.25); border-radius: 8px; border-left: 3px solid rgba(255,255,255,0.15); }
+
+    /* SECTION MINI-TITLES */
+    .mini-title { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 14px; margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+    .mini-title::before { content: ''; flex: 0 0 28px; height: 1px; background: #2d3748; }
+
+    /* CARDS */
+    .card { background: #1e2330; border: 1px solid #2d3748; border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; }
+    .card h3 { font-size: 14px; font-weight: 700; color: #f1f5f9; margin-bottom: 8px; }
+    .card p, .card li { font-size: 14.5px; color: #cbd5e1; }
+    .card ul, .card ol { padding-left: 20px; margin-top: 6px; }
+    .card li { margin-bottom: 6px; }
+
+    .card.reframe { background: linear-gradient(135deg, #1e1b4b 0%, #1e2330 100%); border-color: #4c1d95; padding: 22px 26px; }
+    .card.reframe h3 { color: #c4b5fd; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; }
+    .card.reframe p { font-size: 16px; color: #f1f5f9; font-weight: 500; line-height: 1.55; }
+
+    .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .card.before { background: linear-gradient(135deg, #1f0505 0%, #1e2330 100%); border-color: #7f1d1d; margin: 0; }
+    .card.before h3 { color: #fca5a5; }
+    .card.after { background: linear-gradient(135deg, #052e16 0%, #1e2330 100%); border-color: #166534; margin: 0; }
+    .card.after h3 { color: #86efac; }
+
+    /* PROMPT CARD */
+    .prompt-card {
+      background: #0a0e1a;
+      border: 1px solid #1e40af;
+      border-radius: 12px;
+      padding: 16px 20px 18px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .prompt-card .prompt-label { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+    .prompt-card .prompt-label::before { content: '$ '; color: #4ade80; font-weight: 700; }
+    .prompt-card .prompt-body {
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+      font-size: 13px;
+      color: #93c5fd;
+      line-height: 1.7;
+    }
+
+    /* QUOTE */
+    .quote { background: #16213e; border: 1px solid #2d3748; border-radius: 12px; padding: 14px 20px 14px 36px; margin-bottom: 12px; position: relative; }
+    .quote::before { content: '"'; position: absolute; top: -2px; left: 14px; font-size: 48px; color: #7c3aed; font-family: Georgia, serif; line-height: 1; }
+    .quote p { font-size: 15px; color: #e2e8f0; font-style: italic; padding-top: 8px; }
+    .quote .author { font-size: 12px; color: #64748b; margin-top: 6px; font-style: normal; }
+
+    /* DIALOGUE */
+    .dialogue { background: #16213e; border: 1px solid #2d3748; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+    .dialogue .turn { padding: 4px 0; font-size: 14px; color: #cbd5e1; line-height: 1.5; }
+    .dialogue .turn b { color: #94a3b8; margin-right: 8px; font-weight: 600; }
+    .dialogue .turn.vlad b { color: #c4b5fd; }
+
+    /* STEPS */
+    .step { display: flex; gap: 12px; margin-bottom: 10px; }
+    .step .step-num { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .step .step-body h4 { font-size: 14px; font-weight: 700; color: #f1f5f9; margin-bottom: 2px; }
+    .step .step-body p { font-size: 14px; color: #94a3b8; }
+
+    /* PRINCIPLES */
+    .principle { background: #1e2330; border-left: 4px solid #7c3aed; border-radius: 0 12px 12px 0; padding: 14px 20px; margin-bottom: 10px; }
+    .principle .number { font-size: 10px; font-weight: 700; color: #7c3aed; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+    .principle p { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 4px; }
+    .principle .sub { font-size: 13px; color: #94a3b8; font-weight: 400; line-height: 1.5; }
+
+    /* SECTION HEADER */
+    .section-header { text-align: center; margin: 60px 0 30px; }
+    .section-header .badge { display: inline-block; background: rgba(124, 58, 237, 0.15); border: 1px solid #4c1d95; color: #c4b5fd; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 14px; }
+    .section-header h2 { font-size: 28px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+    .section-header p { font-size: 14px; color: #94a3b8; margin-top: 8px; }
+
+    /* TAGS */
+    .tag { display: inline-block; background: #1e2330; border: 1px solid #374151; border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #94a3b8; margin: 3px; }
+
+    .divider { border: none; height: 1px; background: linear-gradient(to right, transparent, #2d3748, transparent); margin: 8px 0 40px; }
+
+    /* GRID */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .ba-grid { grid-template-columns: 1fr; }
+      .header h1 { font-size: 28px; }
+    }
+
+    /* TOOLS GRID */
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .tool-chip { background: #1e2330; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #cbd5e1; }
+    .tool-chip b { display: block; color: #93c5fd; font-size: 12px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="label">AI Marketolog · Q&A #5 из 9</div>
+    <h1>Разборы лендингов<br>в прямом эфире</h1>
+    <p>Восемь живых разборов сайтов участников. Влад докручивает оферы, hero-секции и интеграцию AI прямо в кадре — даёт готовые промпты для Клода.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">8</div><div class="stat-label">Разборов</div></div>
+      <div class="stat"><div class="stat-num">10</div><div class="stat-label">Принципов</div></div>
+      <div class="stat"><div class="stat-num">12</div><div class="stat-label">Промптов</div></div>
+      <div class="stat"><div class="stat-num">3+ч</div><div class="stat-label">Длительность</div></div>
+    </div>
+  </div>
+
+  <div class="toc">
+    <h3>Содержание</h3>
+    <ol>
+      <li><a href="#p1"><b>Юля Лайко</b> <span>— стратсессия → лайф-шоу</span></a></li>
+      <li><a href="#p2"><b>Юрий Довгань</b> <span>— выступление на 500 человек</span></a></li>
+      <li><a href="#p3"><b>Никита Черновол (15 лет)</b> <span>— интернет-магазин MFT</span></a></li>
+      <li><a href="#p4"><b>Влад Аникеев</b> <span>— десерты + пони, B2B</span></a></li>
+      <li><a href="#p5"><b>Анна Лисичкина</b> <span>— женский коучинг через квиз</span></a></li>
+      <li><a href="#p6"><b>Евгений Королев</b> <span>— Точка Сборки за 8 недель</span></a></li>
+      <li><a href="#p7"><b>Роман Ильин</b> <span>— велнес: интерактивный калькулятор</span></a></li>
+      <li><a href="#p8"><b>Максим Смирнов</b> <span>— Huge Inc: алгоритм, не контент</span></a></li>
+      <li><a href="#principles"><b>Сквозные принципы</b> <span>— 10 правил со всех разборов</span></a></li>
+      <li><a href="#prompts"><b>Все промпты сессии</b> <span>— готовые для копирования</span></a></li>
+      <li><a href="#tools"><b>Стек инструментов</b> <span>— MCP, скилы, сервисы</span></a></li>
+    </ol>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 1 · ЮЛЯ ЛАЙКО -->
+  <!-- ============================================ -->
+  <div class="participant v1" id="p1">
+    <div class="meta">Разбор 01</div>
+    <h2>Юля Лайко</h2>
+    <div class="niche">Маркетолог · стратсессия для экспертов за 149 грн</div>
+    <div class="request">«Хочу нагнать трафика на стратсессию по той же методике, что мы учим. Договорилась с подружкой, у неё затыки в бизнесе — буду решать в живой сессии.»</div>
+  </div>
+
+  <div class="mini-title">Главный рефрейм</div>
+  <div class="card reframe">
+    <h3>Сдвиг смысла</h3>
+    <p>Слово «стратсессия» отпугивает — у людей аллергия на 1.5-часовые встречи с «расскажи, что у тебя в бизнесе». <b>Меняем продукт: не стратсессия, а лайф-шоу создания продукта.</b> За 3 часа AI делает то, на что у маркетологов уходит 2 недели и $1000.</p>
+  </div>
+  <div class="quote">
+    <p>Людям не нужна стратсессия. Люди хотят получить лёгкий понятный результат. Это лайф-шоу, где ты создаёшь с нуля продукт для эксперта на базе AI.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Структура нового лендинга</div>
+  <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Hero с болью «делаю не то и не тем»</h4><p>Эксперт ведёт инст, делает рилсы, проводит консультации — а не покупают. Причина: продукт мимо ЦА.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Обещание «3 часа вместо 2 недель»</h4><p>Диприсёрч AI + диприсёрч конкурентов + ЦА + позиционирование + офер. Без кастдевов и Excel.</p></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Каждый из 4 этапов = свой блок с гифкой</h4><p>Картинка + гифка процесса + главный инсайт от этапа.</p></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Квиз перед записью</h4><p>Лид квалифицируется: тёплая аудитория? Кастдевы? Подписчики? По ходу — давить на «продаёшь не то».</p></div></div>
+
+  <div class="mini-title">Промпт для Клода</div>
+  <div class="prompt-card">
+    <div class="prompt-label">Hero: фото → видео через MCP</div>
+    <div class="prompt-body">Сделай hero-секцию: Юля проводит глубокие исследования и формирует продукты. У неё в руках предложение, за ней толпы людей бегут и дают деньги. Гиперреализм через Nano Banana Pro → потом оживи картинку через Seedance (Higgsfield MCP). Сделай два лендинга: первый с картинкой в hero, второй (скопировать первый) с видео на главном экране.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 2 · ЮРИЙ ДОВГАНЬ -->
+  <!-- ============================================ -->
+  <div class="participant v2" id="p2">
+    <div class="meta">Разбор 02</div>
+    <h2>Юрий Довгань</h2>
+    <div class="niche">Коуч у Казачковой · готовится к выступлению на 500 человек завтра</div>
+    <div class="request">«Хочу дать каждому из 500 человек агента в Telegram — он скинул промт, и нейронка сделала ему сайт, карусели, лид-магнит. Прямо в эфире.»</div>
+  </div>
+
+  <div class="mini-title">Главное предупреждение</div>
+  <div class="card reframe">
+    <h3>Не пытайся быть супергероем</h3>
+    <p>Клод не выдержит нагрузку от 500 одновременных запросов. Если бот навернётся в эфире — ты потеряешь главное: <b>первое впечатление</b>. И группу за €600 уже не продашь.</p>
+  </div>
+  <div class="quote">
+    <p>Занизь свой уровень виртуозности. Ты потеряешь это впечатление. Сделай перформанс — возьми себя.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Лучший сценарий</div>
+  <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Сегодня — заготовки на одной героине</h4><p>Бери одну девочку (Анастасия), записываешь сессию, упаковываешь полный стек: сайт + карусели + презентация.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Завтра — параллельный перформанс</h4><p>NotebookLM делает презентацию → пока делается, идёшь делать сайт → пока сайт, делаешь карусели → всё стекается в Telegram-агента. Лайф-шоу как у Влада.</p></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Лид-магнит — в конце, не в начале</h4><p>«Если хотите получить такой же набор — переходите, мой AI-сотрудник сделает». Если бот навернётся — впечатление уже создано.</p></div></div>
+
+  <div class="mini-title">Промпт для Клода</div>
+  <div class="prompt-card">
+    <div class="prompt-label">Hero-видео через Higgsfield Cinema Studio</div>
+    <div class="prompt-body">Сделай hero-секцию воркшоп-сайта: Юра наговаривает голосом текст → из голоса формируются красивые презентации → из них собираются Instagram-карусели с дизайнерским текстом. Используй MCP Higgsfield + Cinema Studio. Раскадровка: пара фото Юры, склей через старт/конец (где конец одной фотки = начало следующей). Один сюжет с несменным персонажем через Seedance.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 3 · НИКИТА ЧЕРНОВОЛ -->
+  <!-- ============================================ -->
+  <div class="participant v3" id="p3">
+    <div class="meta">Разбор 03 · 15 лет!</div>
+    <h2>Никита Черновол</h2>
+    <div class="niche">Интернет-магазин MFT — натуральная зубная паста от мамы-стоматолога</div>
+    <div class="request">«Сделал сам с Клодом: каталог, корзина, админка, оплата картой, Apple Pay, Новая Почта. Спросите что хотите.»</div>
+  </div>
+
+  <div class="dialogue">
+    <div class="turn vlad"><b>Влад:</b> Подожди, ты хоть скажешь, что сделал — админ-панель, карточку товара?</div>
+    <div class="turn"><b>Никита:</b> И корзина работает, и админка.</div>
+    <div class="turn vlad"><b>Влад:</b> Каас оформить заказ, да... Не может такое быть. Ну ты знаешь, это стоит пять «пятёрочек», хотя бы две.</div>
+    <div class="turn vlad"><b>Влад:</b> Сколько тебе лет напомни? — Пятнадцать. — Пятнадцать лет.</div>
+  </div>
+
+  <div class="mini-title">Что докрутить</div>
+
+  <div class="card reframe">
+    <h3>Магазин ≠ лендинг. Нужен отдельный конвертер.</h3>
+    <p>Магазин = человек уже хочет купить. Лендинг = конвертер. Сделать <b>отдельный лендинг с квизом подбора пасты</b> + спецофер/скидка. Магазин остаётся как каталог.</p>
+  </div>
+
+  <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Quiz Converter</h4><p>«Подбери свою пасту» — вопросы: взрослый/ребёнок, чувствительность, отбеливание, состав → на выходе конкретная паста + спецофер.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Supabase для базы данных</h4><p>Сейчас заявки уходят в никуда. Клод официально дружит с Supabase через MCP.</p></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Тестировщик-скилл</h4><p>Сейчас в подборе паст подсовывается фото свечки вместо пасты. Скилл-тестировщик пройдётся по сайту и найдёт баги.</p></div></div>
+
+  <div class="mini-title">Промпт для Клода</div>
+  <div class="prompt-card">
+    <div class="prompt-label">Quiz Converter под зубные пасты</div>
+    <div class="prompt-body">Изучи весь ассортимент паст и разницу составов. Сделай метапромт: ты эксперт по подбору пасты. Применить скилл Quiz Converter. Под каждый этап квиза — свои фотографии (меняются при разных ответах). На выходе — нужная паста + спецофер (набор/скидка) либо up-sell.</div>
+  </div>
+  <div class="prompt-card">
+    <div class="prompt-label">Подключение Supabase через MCP</div>
+    <div class="prompt-body">Йоу. Теперь подключи к этому сайту Supabase. Сделай MCP-коннектор. Зарегистрируйся. Сделай всё так, чтобы заявка приходила ко мне на сайт. Научи меня этим пользоваться — мне просто надо, чтоб оно работало.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 4 · ВЛАД АНИКЕЕВ -->
+  <!-- ============================================ -->
+  <div class="participant v4" id="p4">
+    <div class="meta">Разбор 04</div>
+    <h2>Влад Аникеев</h2>
+    <div class="niche">Маркетолог 9 лет · семейный B2B-бизнес отца в Харькове (десерты + пони)</div>
+    <div class="request">«Сделал сайт за 4 дня после первого урока: 3D-моушн фон, ликвид-стекло, две вселенные (десерты ↔ пони), интерактивная карта. Метапромтинг через Клод + Gemini + GPT-5.»</div>
+  </div>
+
+  <div class="mini-title">Главный фидбэк</div>
+  <div class="card reframe">
+    <h3>Перегруз дизайна = убитая конверсия</h3>
+    <p>Папе перегруженная версия не понравилась — выбрал простую. У клиентов в кофейнях слабые телефоны, FPS падает. <b>Красота сайта ≠ деньги в кассу.</b></p>
+  </div>
+
+  <div class="quote">
+    <p>Я не выдрачивался. У меня есть лендинг, с него уже продали на $80 000 с холодного трафика. Сделан с Supadesign за вечер. Я фокусируюсь на программе, на сотрудниках — не на дизайне.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Совет: брать готовый стиль</div>
+  <div class="card">
+    <p>Подход Влада: <b>взять шаблон Supadesign</b> → написать структуру блоков → потом добавить Stop-Scroll анимацию в hero. Никаких ручных «выдрачиваний» дизайна. Фокус — на смыслах, программе и кнопочках.</p>
+  </div>
+
+  <div class="mini-title">Складчина</div>
+  <div class="dialogue">
+    <div class="turn vlad"><b>Влад:</b> Мне очень нравится, как ты двигаешься. Двигайся, делись чем знаешь — за нами будущее.</div>
+    <div class="turn vlad"><b>Влад:</b> Принеси что-нибудь нам, мы принесём что-нибудь тебе. У нас здесь складчина — несколько маркетологов и разработчиков делятся.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 5 · АННА ЛИСИЧКИНА -->
+  <!-- ============================================ -->
+  <div class="participant v5" id="p5">
+    <div class="meta">Разбор 05</div>
+    <h2>Анна Лисичкина</h2>
+    <div class="niche">Маркетолог Ани · женский коучинг «Формула женщины» — выход из режима выживания к мягкой женской силе</div>
+    <div class="request">«Сделала лендинг, оживила фото, добавила квиз. Глянь профессиональным глазом.»</div>
+  </div>
+
+  <div class="mini-title">До / После</div>
+  <div class="ba-grid">
+    <div class="card before">
+      <h3>❌ Что не работает</h3>
+      <p>Кнопка «Записаться на бесплатную сессию». «13 минут — не продажа, искренний разговор с Аней». Лендинг просто показывает кейсы — нет триггера к действию.</p>
+    </div>
+    <div class="card after">
+      <h3>✅ Что меняем</h3>
+      <p>Главный CTA — квиз. «Заполни тест и получи личную 1:1 сессию с Аней» (за 0$ вместо $300 для первых 10 человек). Цель — забронировать время.</p>
+    </div>
+  </div>
+
+  <div class="mini-title">Главный рефрейм</div>
+  <div class="card reframe">
+    <h3>Не сессия, а диагностика с конкретным результатом</h3>
+    <p>На выходе бесплатной сессии человек получает <b>3 конкретных результата</b>: (1) свой тип женщины, (2) почему нет изобильного мужчины, (3) личный план роста + конкретное действие. Это покупательский триггер.</p>
+  </div>
+
+  <div class="quote">
+    <p>Если эксперт помогающий нише — мне дать человека в 30 минут моего поля, от меня не уйдут не заплатив. Я просто в горло вгрызусь.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Философия продажи через диагностику</div>
+  <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Вытащить проблему</h4><p>Что мешает быть изобильной, иметь нормального мужчину, денежные блоки.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Вытащить истинную проблему</h4><p>Показать: то, как ты думаешь решить — не есть решение. Решение за рамками твоего осознания.</p></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Показать 5 инструментов решения</h4><p>«Я решу твою проблему — вот 5 инструментов как».</p></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Дать гарантию</h4><p>«Сделаешь — придёшь в точку Б. Не понравится — верну деньги».</p></div></div>
+
+  <!-- ============================================ -->
+  <!-- 6 · ЕВГЕНИЙ КОРОЛЕВ -->
+  <!-- ============================================ -->
+  <div class="participant v6" id="p6">
+    <div class="meta">Разбор 06</div>
+    <h2>Евгений Королев</h2>
+    <div class="niche">«Точка Сборки» — 8-недельная программа для предпринимателей · daily-трекинг + AI-консьерж + пул специалистов</div>
+    <div class="request">«Это не коучинг, не курс по привычкам — это инженерная система внедрения. Помоги докрутить лендинг.»</div>
+  </div>
+
+  <div class="mini-title">До / После</div>
+  <div class="ba-grid">
+    <div class="card before">
+      <h3>❌ Слишком интригующе</h3>
+      <p>«Узнаёшь себя? Бизнес работает, жизнь нет. Что-то сломалось. Знаешь, но не делаешь». ЦА это знает — но не понимает, что покупать.</p>
+    </div>
+    <div class="card after">
+      <h3>✅ Формула FOR-YOU</h3>
+      <p>FOR (кто) → WHO ARE (контекст) → RESULT (конкретный) → WITHOUT (без чего). Фокус на ультра-специфичности первой такой программы с внедрением AI.</p>
+    </div>
+  </div>
+
+  <div class="quote">
+    <p>«Я знаю что делать, мне нужна система, чтобы это делать» — это говорит каждый второй на первом потоке. Это входной билет, а не покупательский триггер.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Структура через сторителлинг</div>
+  <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Hero — продаём программу</h4><p>Конечный результат + USP: «первая программа с внедрением AI». Оцифровка процессов, финансов, личной жизни.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><h4>История от проблемы к результату</h4><p>Берёшь предпринимателя «у которого всё есть». Какие фразы говорит? Step-by-step показываешь, какие инструменты применяем.</p></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Один блок = один инструмент</h4><p>Что на входе, что на выходе. Хук + интрига → захотелось внедрить. Визуализация результата каждого блока.</p></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Обязательно блок с гарантией</h4><p>Снижает порог входа.</p></div></div>
+
+  <div class="mini-title">Промпт для Клода</div>
+  <div class="prompt-card">
+    <div class="prompt-label">Метапромт FOR-YOU + сторителлинг</div>
+    <div class="prompt-body">Изучи лучшие практики офера по Хормози. Сделай метапромт на создание оферов по заголовкам FOR-YOU. Моя задача — показать в hero конечный результат трансформационной программы для предпринимателей. Фокус на ультра-специфичности: первая программа с внедрением AI (оцифровка процессов, финансы, личная жизнь). После hero — лендинг в формате сторителлинга от проблемы к результату. Возьми историю предпринимателя, step-by-step покажи каждый инструмент. Один блок = один инструмент. Что на входе / на выходе. Добавь блок с гарантией.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 7 · РОМАН ИЛЬИН -->
+  <!-- ============================================ -->
+  <div class="participant v7" id="p7">
+    <div class="meta">Разбор 07</div>
+    <h2>Роман Ильин</h2>
+    <div class="niche">Велнес-коучинг «похудеть через анализы» · одна аудитория, одна боль, один продукт</div>
+    <div class="request">«Хочу прикрутить артефакт — биопаспорт по анализам. Но у людей нет анализов на входе. Что делать?»</div>
+  </div>
+
+  <div class="mini-title">Что убираем</div>
+  <div class="card reframe">
+    <h3>Биопаспорт — слишком большой барьер</h3>
+    <p>У 95% нет анализов на входе. Влад: «У кого есть анализы — у тех есть GPT 5 Pro. Это осознанные. Не наша широкая ЦА». Биопаспорт уходит из главного оффера.</p>
+  </div>
+
+  <div class="mini-title">Кастдев в прямом эфире</div>
+  <div class="card">
+    <p>Влад провёл живой кастдев на мужчинах сессии (Юра, Артём, Виталий) — попросил закрыть глаза и проговорить барьеры.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3 style="color:#a78bfa;">Триггер 1</h3>
+      <p>Перенос ответственности. «Доверься мне, я всё сделаю».</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#a78bfa;">Триггер 2</h3>
+      <p>«Я нормальный или нет?» Возможно ли это для меня лично.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#a78bfa;">Триггер 3</h3>
+      <p>Конкретный результат за период + ответственность коуча.</p>
+    </div>
+  </div>
+
+  <div class="mini-title">Интерактивный калькулятор — главная механика</div>
+  <div class="card">
+    <h3>Пять инструментов программы</h3>
+    <p>😴 Сон · 🍎 Еда · 🚶 Шаги · 🏋️ Тренировки · 🩺 Анализы</p>
+    <p style="margin-top:8px;">Человек заходит → даёт данные (рост, вес, возраст). Дальше идёт интерактив: сколько готов тренироваться, есть, спать, вкладывать денег. <b>Ползунок показывает, как меняется результат и цена.</b></p>
+  </div>
+
+  <div class="quote">
+    <p>Я хочу, чтоб человек посчитал, сколько усилий он готов применять — и как это будет влиять на его результат. Это и есть наша квалификация лида.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Промпт для Клода</div>
+  <div class="prompt-card">
+    <div class="prompt-label">Метапромт диагностики + AI-визуализация результата</div>
+    <div class="prompt-body">Сделай метапромт: на лендинге — экспресс-диагностика. (1) Сначала человек даёт данные: возраст, рост, вес, образ жизни. (2) Делаешь диприсёрч — как должен выглядеть здоровый человек его возраста, который занимается. (3) Показываешь разницу. (4) Через MCP Higgsfield — генерируешь визуальную картинку «до/после за 3 месяца» по его фото. (5) Под каждого человека — отдельный метапромт на картинку. Используй мои данные (звук, Garmin, WHOOP) как референс здорового мужчины.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 8 · МАКСИМ СМИРНОВ -->
+  <!-- ============================================ -->
+  <div class="participant v8" id="p8">
+    <div class="meta">Разбор 08</div>
+    <h2>Максим Смирнов</h2>
+    <div class="niche">Huge Inc · партнёрское агентство, AI-контент для enterprise · пивот в маркетинг через контент</div>
+    <div class="request">«Сделал лендинг с двух промптов через ДНК + Хормози + Supadesign. Влад: "Я так просто не учил".»</div>
+  </div>
+
+  <div class="quote">
+    <p>Брат, я не понимаю как у тебя так получилось. Я так просто не учил, так красиво как ты сделал.</p>
+    <div class="author">— Влад</div>
+  </div>
+
+  <div class="mini-title">Главный рефрейм оффера</div>
+  <div class="card reframe">
+    <h3>Мы не продаём контент. Мы продаём деньги.</h3>
+    <p>Контент сам по себе ничего не стоит. Стоит — <b>система</b>, в которой контент превращается в выручку. Партнёрская модель: с 3-го месяца переход с фикса на ревшер.</p>
+  </div>
+
+  <div class="ba-grid">
+    <div class="card before">
+      <h3>❌ Как сейчас</h3>
+      <p>«AI Content into Leaders and Sales Channel through Reels, TikTok, YouTube, Instagram in 14 Days». Размыто. Только «14 дней AI-контент». Как у всех.</p>
+    </div>
+    <div class="card after">
+      <h3>✅ Куда крутить</h3>
+      <p>«Узнай, как сделать +80 000 подписчиков и $60 000 за 30 единиц контента через нашу AI-систему». Цель — «ты взломал систему, есть AI-алгоритм».</p>
+    </div>
+  </div>
+
+  <div class="mini-title">Главное слово</div>
+  <div class="card">
+    <p><b>«AI Algorithm» вместо «AI Content»</b>. Слово «контент» — стандарт рынка, девальвирует. Слово «алгоритм» — взломанная система, USP. И главное обещание: «<b>готовы работать за процент</b>». Мечта любого «лоха».</p>
+  </div>
+
+  <div class="mini-title">Промпт для Клода</div>
+  <div class="prompt-card">
+    <div class="prompt-label">Рефрейм Huge Inc: контент → алгоритм</div>
+    <div class="prompt-body">Сделай рефрейминг лендинга: убираем «продаём контент» → ставим «продаём систему/алгоритм». Hero: «Мы не продаём контент — мы продаём деньги». Второй блок: кейсы с цифрами (Reels → просмотры → выручка) с анимацией. Третий блок: визуализация системы — глубинные исследования → дерево смыслов → форматы под площадки → публикация → анализ связки «контент-деньги» → конвейер. Четвёртый блок: квалификация лида через квиз («Готовы ли мы работать с вами за процент?»). USP — фирменный фреймворк, не «AI Content».</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- СКВОЗНЫЕ ПРИНЦИПЫ -->
+  <!-- ============================================ -->
+  <div class="section-header" id="principles">
+    <div class="badge">Часть 2 · Принципы</div>
+    <h2>10 сквозных принципов</h2>
+    <p>Влад повторяет эти правила на разных кейсах — собрали в одном месте</p>
+  </div>
+  <hr class="divider" />
+
+  <div class="principle">
+    <div class="number">Принцип 01</div>
+    <p>Продавать людям то, что они хотят купить</p>
+    <div class="sub">Не «стратсессию» (отпугивает), не «контент» (стандарт), не «биопаспорт» (барьер). А — лайф-шоу, систему, диагностику с конкретным результатом.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 02</div>
+    <p>Лендинг продаёт ОДНО действие</p>
+    <div class="sub">Не «записаться + квиз». Выбираешь одно главное: квиз → диагностика. Всё остальное подчинено этому CTA.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 03</div>
+    <p>Визуализировать конечный результат каждого блока</p>
+    <div class="sub">Каждый этап программы / каждый инструмент = блок с картинкой + гифкой + главным инсайтом. Через Nano Banana Pro.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 04</div>
+    <p>Гарантия результата по договору</p>
+    <div class="sub">Закрывает главный триггер ЦА — перенос ответственности. Работает в любой нише.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 05</div>
+    <p>Интерактив = квалификация лида</p>
+    <div class="sub">Квиз / калькулятор / ползунок. Лид сам видит, как меняется результат и цена. Отсеивает несерьёзных. Поднимает осознанность.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 06</div>
+    <p>Не выдрачивать дизайн</p>
+    <div class="sub">Supadesign шаблон + структура + Stop-Scroll в hero → продаёт на $80k с холодного. Фокус на смыслах, не на красоте FPS-перегруза.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 07</div>
+    <p>Магазин ≠ лендинг</p>
+    <div class="sub">Магазин = человек уже хочет купить. Лендинг = конвертер. Если есть магазин — добавь отдельный лендинг с квизом-подборкой и спецофером.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 08</div>
+    <p>AI-агент / лид-магнит — в конце, не в начале</p>
+    <div class="sub">Если перформанс с агентом — агент в конец. Клод не выдержит 500 одновременных запросов. Сначала покажи на одном кейсе, потом дай ссылку.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 09</div>
+    <p>Кастдев на живых людях, не на нейронке</p>
+    <div class="sub">Влад провёл живой кастдев на участниках Q&A — закрыл глаза и попросил проговорить барьеры. Через 3 минуты — 3 триггера для оффера. Нейронка такого не даст.</div>
+  </div>
+
+  <div class="principle">
+    <div class="number">Принцип 10</div>
+    <p>Главное слово в hero — то, что взламывает систему</p>
+    <div class="sub">«Алгоритм», а не «контент». «Лайф-шоу», а не «сессия». «Диагностика», а не «консультация». Слово отделяет тебя от стандартного рынка.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- ВСЕ ПРОМПТЫ -->
+  <!-- ============================================ -->
+  <div class="section-header" id="prompts">
+    <div class="badge">Часть 3 · Промпты</div>
+    <h2>Все промпты сессии</h2>
+    <p>Готовые для копирования — адаптируй под свой проект</p>
+  </div>
+  <hr class="divider" />
+
+  <div class="prompt-card">
+    <div class="prompt-label">01 · GitHub: выгрузка проекта</div>
+    <div class="prompt-body">Слушай, а можешь, пожалуйста, всю нашу историю / весь мой сайт выгрузить на GitHub в публичный репозиторий и дать мне ссылку.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">02 · Vercel: автодеплой через Клод</div>
+    <div class="prompt-body">У меня ученики не могут Клод с Vercel как-то подключить. Можешь сделать мне инструкцию пошаговую для Клода: как Клод связать с Vercel — через MCP, чтобы Клод зашёл сам через хром, залогинился, авторизовался и дальше мог деплоить на Vercel сам.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">03 · Supabase: подключение БД</div>
+    <div class="prompt-body">Йоу, брат. Теперь подключи к этому сайту Supabase. Сделай MCP-коннектор. Зарегистрируйся. В общем сделай всё так, чтобы заявка приходила ко мне на сайт и научи меня этим пользоваться — мне ничего не надо знать, просто чтоб оно работало.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">04 · SEO-оптимизация лендинга</div>
+    <div class="prompt-body">Используй скилл SEO-оптимизатор (9 скилов в пакете). Проанализируй этот сайт. Адаптируй под улучшение конверсий: hero-секцию, CTA-кнопки, мобильную верстку.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">05 · Quiz Funnel под лендинг</div>
+    <div class="prompt-body">Проанализируй этот сайт. У тебя есть скилл Quiz Funnel. Подумай, как добавить квиз-воронку, чтобы человек квалифицировался. ЦА — [описать]. Ключевая проблема — [описать]. По ходу квиза они должны прогреться к [действие]. Применить скилл.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">06 · Hero: фото → видео через Higgsfield</div>
+    <div class="prompt-body">Используй MCP-коннектор Higgsfield. Сделай hero-секцию: [описание сцены]. Гиперреализм через Nano Banana Pro → потом оживи картинку через Seedance. Сделай два варианта лендинга: первый с картинкой в hero, второй (скопировать первый) с видео на главном экране.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">07 · Полный стек скилов для разработки</div>
+    <div class="prompt-body">Посмотри сайт. Применяй: Framer Motion, 21st.dev MCP коннектор, скиллы UI/UX Designer Pro Max и Frontend Designer. Фокус под мобильную верстку. Также сделай картинки и визуалы по блокам, где [имя] показывает, что мы сделаем пошагово. Задача — визуализировать, что получит человек на выходе пройдя эти шаги.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">08 · Метапромт FOR-YOU</div>
+    <div class="prompt-body">Изучи лучшие практики офера по Хормози. Сделай метапромт на создание оферов по заголовкам FOR-YOU: FOR (кто) → WHO ARE (контекст) → RESULT (конкретный) → WITHOUT (без чего). Сделай фокус на ультра-специфичности.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">09 · Сторителлинг-структура лендинга</div>
+    <div class="prompt-body">Сделай лендинг в формате сторителлинга от проблемы к результату. Возьми историю [персонажа], step-by-step покажи каждый инструмент. Один блок = один инструмент. Что на входе / на выходе. Хук + интрига → захотелось внедрить. Визуализация результата каждого блока. Обязательно добавь блок с гарантией.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">10 · Интерактивный калькулятор результата</div>
+    <div class="prompt-body">Сделай метапромт диагностики: (1) человек даёт базовые данные. (2) Дальше идёт интерактив с ползунками: сколько готов тренироваться, есть, спать, вкладывать. (3) Под каждый параметр — изменение результата и цены. (4) Через MCP Higgsfield — генерация визуальной картинки «до/после за 3 месяца» по фото человека. (5) Кейс внизу: фото-до, фото-после, программа, результат.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">11 · Тестировщик сайта</div>
+    <div class="prompt-body">Установи скилл-тестировщик. Пройдись по всему этому сайту. Найди баги, неработающие элементы, несоответствие фото и контента. Дай отчёт и предложи правки.</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-label">12 · Поиск нужного скила</div>
+    <div class="prompt-body">Установи скилл на скачивание скилов. Найди мне скилл на [задачу] — на разработку интернет-магазинов / тестировщика / [другое]. Покажи топ по скачиваниям лучших скилов. Фильтр от скам-вирусов: количество скачиваний.</div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- ТЕХНИЧЕСКИЙ СТЕК -->
+  <!-- ============================================ -->
+  <div class="section-header" id="tools">
+    <div class="badge">Часть 4 · Стек</div>
+    <h2>Технический стек сессии</h2>
+    <p>MCP-коннекторы, скилы и сервисы, которые упоминались</p>
+  </div>
+  <hr class="divider" />
+
+  <div class="tools-grid">
+    <div class="tool-chip"><b>GitHub</b>Шеринг проектов через MCP-коннектор</div>
+    <div class="tool-chip"><b>Vercel</b>Автодеплой через token + MCP</div>
+    <div class="tool-chip"><b>Supabase</b>База данных через MCP</div>
+    <div class="tool-chip"><b>Higgsfield</b>MCP: Nano Banana Pro, Seedance, Cinema Studio, Hailuo 2.5</div>
+    <div class="tool-chip"><b>21st.dev</b>MCP с библиотекой анимаций для лендингов</div>
+    <div class="tool-chip"><b>Framer Motion</b>Moushion-дизайн через единоразовую «скормку»</div>
+    <div class="tool-chip"><b>NotebookLM</b>Презентации из транскрибаций</div>
+    <div class="tool-chip"><b>Supadesign</b>Шаблоны для быстрых лендингов</div>
+    <div class="tool-chip"><b>Freepik AI</b>Генерация в 4 раза дешевле Higgsfield</div>
+    <div class="tool-chip"><b>SEO-оптимизатор</b>9 скилов в навигаторе</div>
+    <div class="tool-chip"><b>Quiz Funnel</b>Quiz Converter скилл</div>
+    <div class="tool-chip"><b>UI/UX Designer</b>Pro Max скилл</div>
+    <div class="tool-chip"><b>Frontend Designer</b>Скилл фронт-енд разработки</div>
+    <div class="tool-chip"><b>Тестировщик</b>Скилл для аудита сайтов</div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- ============================================ -->
+  <!-- ИТОГ -->
+  <!-- ============================================ -->
+  <div class="card reframe" style="text-align:center;padding:36px 32px;">
+    <div style="font-size:32px;margin-bottom:14px;">🏁</div>
+    <h3 style="font-size:18px;color:#c4b5fd;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;">Итог Q&A №5 из 9</h3>
+    <p style="color:#cbd5e1;font-size:15px;max-width:640px;margin:0 auto;line-height:1.6;">8 разборов лендингов. Главный сдвиг всей сессии — <b>от продажи услуги к продаже алгоритма / системы / диагностики с конкретным результатом</b>. Каждый участник уходит с переписанным офером, новым CTA и техническим промтом для Клода.</p>
+    <div style="margin-top:24px;">
+      <span class="tag">офер</span>
+      <span class="tag">hero</span>
+      <span class="tag">квиз</span>
+      <span class="tag">диагностика</span>
+      <span class="tag">сторителлинг</span>
+      <span class="tag">калькулятор</span>
+      <span class="tag">гарантия</span>
+      <span class="tag">MCP</span>
+      <span class="tag">Higgsfield</span>
+      <span class="tag">Supabase</span>
+      <span class="tag">Vercel</span>
+      <span class="tag">21st.dev</span>
+      <span class="tag">Supadesign</span>
+      <span class="tag">алгоритм vs контент</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
